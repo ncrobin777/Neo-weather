@@ -1,0 +1,18 @@
+{
+  "short_name": "Neo Weather",
+  "name": "Neo Weather Aero Glass PWA",
+  "description": "A premium, mobile-first weather application with an Aero Glass design.",
+  "icons": [
+    {
+      "src": "logo.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#0d1b2a",
+  "background_color": "#0d1b2a",
+  "orientation": "portrait"
+}
