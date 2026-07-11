@@ -1,0 +1,663 @@
+/* Neo Weather Aero Glass Design System */
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  
+  /* Color Palette */
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.65);
+  --text-tertiary: rgba(255, 255, 255, 0.4);
+  
+  /* Aero Glass Tokens */
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-bg-hover: rgba(255, 255, 255, 0.14);
+  --glass-bg-active: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-blur: blur(20px);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);
+  
+  /* Alert Color */
+  --alert-amber: rgb(245, 158, 11);
+  --alert-amber-glow: rgba(245, 158, 11, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  font-family: var(--font-family);
+}
+
+html, body {
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #0b0f19;
+  color: var(--text-primary);
+  overscroll-behavior: none;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+/* Scrollbar styling - Hidden for clean UI but scrolls natively */
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Base Layout and Dynamic Backgrounds */
+.app-container {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: background 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+  background-size: 400% 400%;
+  animation: gradientSlowMove 20s ease infinite;
+}
+
+
+/* Weather Gradients */
+.weather-sunny {
+  background-image: linear-gradient(135deg, #1d3557 0%, #2a6f97 40%, #a98467 100%);
+}
+
+.weather-partly-cloudy {
+  background-image: linear-gradient(135deg, #111d2e 0%, #223c50 50%, #486581 100%);
+}
+
+.weather-cloudy {
+  background-image: linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%);
+}
+
+.weather-rainy {
+  background-image: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+}
+
+.weather-heavy-rain {
+  background-image: linear-gradient(135deg, #050b14 0%, #0f172a 60%, #1e293b 100%);
+}
+
+.weather-thunderstorm {
+  background-image: linear-gradient(135deg, #09090e 0%, #1e1b4b 40%, #4c1d95 100%);
+}
+
+.weather-windy {
+  background-image: linear-gradient(135deg, #0f172a 0%, #112a46 50%, #334155 100%);
+}
+
+/* Background animated radial glow overlay */
+.bg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.05) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Main Dashboard Scrolling Area */
+.dashboard-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: calc(var(--safe-top) + 20px) 18px calc(var(--safe-bottom) + 100px) 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  z-index: 2;
+}
+
+/* Aero Glass Utility Classes */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--glass-shadow);
+  padding: 20px;
+  color: var(--text-primary);
+  transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Interactive touch scaling */
+.touch-active:active {
+  transform: scale(0.97);
+}
+
+/* Animations */
+@keyframes gradientSlowMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes pulseAmber {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4);
+    background: rgba(245, 158, 11, 0.12);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
+    background: rgba(245, 158, 11, 0.18);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+    background: rgba(245, 158, 11, 0.12);
+  }
+}
+
+/* Alert Banner Styling */
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 16px;
+  padding: 12px 16px;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fff;
+  cursor: pointer;
+  animation: pulseAmber 2.5s infinite;
+  margin-bottom: 10px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.alert-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--alert-amber);
+  box-shadow: 0 0 10px var(--alert-amber);
+}
+
+/* Tab segments styling */
+.tab-header {
+  display: flex;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  padding: 4px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.tab-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  text-align: center;
+}
+
+.tab-btn.active {
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--text-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Temperature Gradient Bar in 7-Day forecast */
+.temp-bar-container {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  position: relative;
+  margin: 0 10px;
+  overflow: hidden;
+}
+
+.temp-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(to right, #4cc9f0, #f72585);
+  position: absolute;
+}
+
+/* Modal Bottom Sheets */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 500px;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border-top-left-radius: 32px;
+  border-top-right-radius: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: none;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+  transform: translateY(100%);
+  transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+  padding: 24px;
+  color: #fff;
+}
+
+.modal-overlay.open .modal-sheet {
+  transform: translateY(0);
+}
+
+.modal-drag-handle {
+  width: 40px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+  margin: -10px auto 16px auto;
+  flex-shrink: 0;
+}
+
+/* Leaflet Map Card Customization */
+.radar-map-container {
+  width: 100%;
+  height: 250px;
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  z-index: 5;
+}
+
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  background: #111;
+}
+
+/* Hide default leaflet control elements */
+.leaflet-control-zoom, .leaflet-control-attribution {
+  display: none !important;
+}
+
+/* Custom overlay toggles inside radar card */
+.radar-toggles {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1000;
+}
+
+.radar-toggle-btn {
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+}
+
+.radar-toggle-btn.active {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Floating Bottom Navigation Bar */
+.bottom-nav-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: calc(76px + var(--safe-bottom));
+  z-index: 90;
+  padding-bottom: var(--safe-bottom);
+  filter: drop-shadow(0 -4px 16px rgba(0, 0, 0, 0.25));
+}
+
+.bottom-nav-glass-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  /* Clip-path matches responsive path generated in React */
+  clip-path: url(#nav-clip);
+  z-index: 1;
+}
+
+.bottom-nav-svg-border {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.bottom-nav-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 32px;
+  z-index: 2;
+}
+
+.nav-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 24px;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+.nav-icon-btn:active {
+  color: #fff;
+  transform: scale(0.9);
+}
+
+.nav-center-pill {
+  width: 40px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 2px;
+  position: absolute;
+  left: 50%;
+  top: 35px;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+
+/* Animations for slide switching in hub */
+.hub-content-transition {
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.fade-in {
+  animation: fadeIn 0.4s forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Specific elements for radial AQI and Wind */
+.aqi-circular-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.aqi-svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.aqi-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 10;
+}
+
+.aqi-fill {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s ease-out;
+}
+
+.aqi-value-text {
+  position: absolute;
+  font-size: 26px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.aqi-value-text span {
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.compass-container {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.compass-direction-label {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.compass-label-n { top: 6px; }
+.compass-label-s { bottom: 6px; }
+.compass-label-e { right: 8px; }
+.compass-label-w { left: 8px; }
+
+.compass-needle {
+  width: 2px;
+  height: 90px;
+  background: transparent;
+  position: absolute;
+  transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+  display: flex;
+  justify-content: center;
+}
+
+.compass-needle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 25px;
+  background: #f72585; /* Vibrant pink compass head */
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  filter: drop-shadow(0 0 4px rgba(247, 37, 133, 0.6));
+}
+
+.compass-wind-stats {
+  text-align: center;
+  z-index: 2;
+  background: rgba(15, 23, 42, 0.3);
+  padding: 6px;
+  border-radius: 50%;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(5px);
+}
+
+/* UV Arc styling */
+.uv-arc-container {
+  position: relative;
+  width: 130px;
+  height: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.uv-arc-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.uv-arc-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.uv-arc-fill {
+  fill: none;
+  stroke: url(#uv-grad);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 188.5; /* Approx half circumference */
+  transition: stroke-dashoffset 1s ease-out;
+}
+
+.uv-arc-dot {
+  fill: #fff;
+  stroke: #f72585;
+  stroke-width: 3;
+  transition: all 1s ease-out;
+}
+
+.uv-index-value {
+  position: absolute;
+  bottom: 5px;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.uv-index-value span {
+  display: block;
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+/* Liquid Rain meter style */
+.rain-liquid-container {
+  width: 70px;
+  height: 100px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.rain-liquid-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(180deg, rgba(76, 201, 240, 0.75) 0%, rgba(67, 97, 238, 0.85) 100%);
+  transition: height 1s ease-out;
+  border-top: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.rain-liquid-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 40% 40% 0 0;
+  transform: translate(-25%, -3px);
+  animation: liquidWave 3s infinite linear;
+}
+
+@keyframes liquidWave {
+  0% { transform: translate(-25%, -3px) rotate(0deg); }
+  50% { transform: translate(-25%, -1px) rotate(180deg); }
+  100% { transform: translate(-25%, -3px) rotate(360deg); }
+}
+
+/* Offline Banner */
+.offline-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 8px 12px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  z-index: 10000;
+  backdrop-filter: var(--glass-blur);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
