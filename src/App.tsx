@@ -7,6 +7,7 @@ import { RadarMap } from './components/RadarMap';
 import { BottomNavBar } from './components/BottomNavBar';
 import { LocationModal } from './components/LocationModal';
 import { SettingsModal } from './components/SettingsModal';
+import { ApiSetupModal } from './components/ApiSetupModal';
 import { fetchWeatherData } from './services/weatherService';
 import { CloudLightning, X, WifiOff, Loader2 } from 'lucide-react';
 
@@ -24,6 +25,12 @@ const DEFAULT_SETTINGS: Settings = {
   apiMode: 'Mock',
   apiKey: '',
   apiProvider: 'WeatherAPI'
+};
+
+const getAssetUrl = (path: string): string => {
+  const base = import.meta.env.BASE_URL || '/';
+  const cleanPath = path.startsWith('/') ? path.slice(1) : path;
+  return `${base}${cleanPath}`;
 };
 
 function App() {
@@ -44,6 +51,11 @@ function App() {
   const [settings, setSettings] = useState<Settings>(() => {
     const raw = localStorage.getItem('neo_settings');
     return raw ? JSON.parse(raw) : DEFAULT_SETTINGS;
+  });
+
+  // Check if first-time launch API setup modal should pop up
+  const [isFirstLaunchSetupOpen, setIsFirstLaunchSetupOpen] = useState<boolean>(() => {
+    return localStorage.getItem('neo_api_setup_completed') !== 'true';
   });
 
   // UI / Logic States
@@ -114,19 +126,38 @@ function App() {
     };
   }, [activeLocation, settings]);
 
-  // Map Condition String to local background image path
+  const handleForceRefresh = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = await fetchWeatherData(activeLocation, settings, true);
+      setWeatherData(data);
+    } catch (err: any) {
+      setError(err.message || 'Failed to sync fresh weather data');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleCompleteFirstLaunchSetup = (newSettings: Settings) => {
+    setSettings(newSettings);
+    localStorage.setItem('neo_api_setup_completed', 'true');
+    setIsFirstLaunchSetupOpen(false);
+  };
+
+  // Map Condition String to local background image path with GitHub Pages base URL resolution
   const getWeatherBackgroundImage = (condText: string | undefined): string => {
-    if (!condText) return '/backgrounds/partly%20cloudy.jpg';
+    if (!condText) return getAssetUrl('backgrounds/partly%20cloudy.jpg');
     const text = condText.toLowerCase();
 
-    if (text.includes('thunderstorm') || text.includes('storm')) return '/backgrounds/Thunderstorm.jpg';
-    if (text.includes('heavy rain') || text.includes('torrential')) return '/backgrounds/Heavy%20rain.jpg';
-    if (text.includes('rain') || text.includes('drizzle') || text.includes('shower') || text.includes('showers')) return '/backgrounds/Rain.jpg';
-    if (text.includes('cloudy') || text.includes('overcast') || text.includes('mist') || text.includes('fog') || text.includes('haze')) return '/backgrounds/Fog.jpg';
-    if (text.includes('wind') || text.includes('breezy') || text.includes('gale')) return '/backgrounds/windy.jpg';
-    if (text.includes('sunny') || text.includes('clear')) return '/backgrounds/Sunny.jpg';
+    if (text.includes('thunderstorm') || text.includes('storm')) return getAssetUrl('backgrounds/Thunderstorm.jpg');
+    if (text.includes('heavy rain') || text.includes('torrential')) return getAssetUrl('backgrounds/Heavy%20rain.jpg');
+    if (text.includes('rain') || text.includes('drizzle') || text.includes('shower') || text.includes('showers')) return getAssetUrl('backgrounds/Rain.jpg');
+    if (text.includes('cloudy') || text.includes('overcast') || text.includes('mist') || text.includes('fog') || text.includes('haze')) return getAssetUrl('backgrounds/Fog.jpg');
+    if (text.includes('wind') || text.includes('breezy') || text.includes('gale')) return getAssetUrl('backgrounds/windy.jpg');
+    if (text.includes('sunny') || text.includes('clear')) return getAssetUrl('backgrounds/Sunny.jpg');
 
-    return '/backgrounds/partly%20cloudy.jpg';
+    return getAssetUrl('backgrounds/partly%20cloudy.jpg');
   };
 
   // Saved Location Mutators
@@ -177,6 +208,13 @@ function App() {
         </div>
       )}
 
+      {/* First Time Launch API Setup Onboarding Modal */}
+      <ApiSetupModal
+        isOpen={isFirstLaunchSetupOpen}
+        onComplete={handleCompleteFirstLaunchSetup}
+        currentSettings={settings}
+      />
+
       {/* Scrollable Main Layout */}
       {isLoading ? (
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px' }}>
@@ -214,10 +252,11 @@ function App() {
         </div>
       ) : weatherData ? (
         <div className="dashboard-content" id="dashboard-scroll-content">
-          {/* A. Hero Section (Current Temp, high/low, alerts) */}
+          {/* A. Hero Section (Current Temp, high/low, alerts, cache badge & sync) */}
           <HeroSection 
             weatherData={weatherData} 
-            onAlertTap={() => setActiveAlert(weatherData.alert || null)} 
+            onAlertTap={() => setActiveAlert(weatherData.alert || null)}
+            onRefresh={handleForceRefresh} 
           />
 
           {/* B. Hourly horizontal scroll capsules */}

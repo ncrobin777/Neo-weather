@@ -1,14 +1,25 @@
 import React from 'react';
 import type { WeatherData } from '../types';
-import { AlertTriangle, MapPin, ChevronRight } from 'lucide-react';
+import { AlertTriangle, MapPin, ChevronRight, RotateCw, Database } from 'lucide-react';
 
 interface HeroSectionProps {
   weatherData: WeatherData;
   onAlertTap: () => void;
+  onRefresh?: () => void;
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ weatherData, onAlertTap }) => {
-  const { activeLocation, currentTemp, conditionText, high, low, alert } = weatherData;
+export const HeroSection: React.FC<HeroSectionProps> = ({ weatherData, onAlertTap, onRefresh }) => {
+  const { activeLocation, currentTemp, conditionText, high, low, alert, isCached, cachedAt } = weatherData;
+
+  // Format cache age
+  const getCacheAgeText = () => {
+    if (!cachedAt) return 'Cached Data (1-Day)';
+    const mins = Math.round((Date.now() - cachedAt) / 60000);
+    if (mins < 1) return 'Cached just now';
+    if (mins < 60) return `Cached ${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    return `Cached ${hrs}h ago`;
+  };
 
   // Set color styling based on alert severity
   const getAlertStyle = () => {
@@ -72,8 +83,54 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ weatherData, onAlertTa
           {conditionText}
         </div>
 
-        <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)' }}>
-          H: {high}° &nbsp;•&nbsp; L: {low}°
+        <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+          <span>H: {high}° &nbsp;•&nbsp; L: {low}°</span>
+        </div>
+
+        {/* Cache status & force refresh indicator */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginTop: '10px' }}>
+          {isCached && (
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '3px 10px',
+              borderRadius: '20px',
+              background: 'rgba(255, 255, 255, 0.08)',
+              border: '1px solid rgba(255, 255, 255, 0.15)',
+              fontSize: '11px',
+              color: 'rgba(255, 255, 255, 0.75)',
+              backdropFilter: 'blur(8px)'
+            }}>
+              <Database size={12} color="#4cc9f0" />
+              <span>{getCacheAgeText()}</span>
+            </div>
+          )}
+
+          {onRefresh && (
+            <button
+              onClick={onRefresh}
+              className="touch-active"
+              title="Force Refresh Weather Data"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '4px 10px',
+                borderRadius: '20px',
+                background: 'rgba(76, 201, 240, 0.15)',
+                border: '1px solid rgba(76, 201, 240, 0.3)',
+                fontSize: '11px',
+                fontWeight: 600,
+                color: '#4cc9f0',
+                cursor: 'pointer',
+                backdropFilter: 'blur(8px)'
+              }}
+            >
+              <RotateCw size={12} />
+              <span>Sync</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

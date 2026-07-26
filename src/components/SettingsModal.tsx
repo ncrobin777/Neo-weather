@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { Settings } from '../types';
-import { X, Key, Share2, Check, AlertTriangle } from 'lucide-react';
+import { X, Key, Share2, Check, AlertTriangle, Download } from 'lucide-react';
 import html2canvas from 'html2canvas';
 
 interface SettingsModalProps {
@@ -56,6 +56,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
     setSuccessMsg('Settings updated successfully!');
     setTimeout(() => setSuccessMsg(null), 3000);
+  };
+
+  const handleExportConfigFile = () => {
+    try {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(settings, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "neo_weather_config.json");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      setSuccessMsg('Local config file downloaded!');
+      setTimeout(() => setSuccessMsg(null), 3000);
+    } catch (err) {
+      console.error('Failed to export config:', err);
+      setErrorMsg('Failed to export config file.');
+    }
   };
 
   const handleUnitToggle = (field: 'temperatureUnit' | 'speedUnit', value: 'C' | 'F' | 'kmh' | 'mph') => {
@@ -293,23 +310,47 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               )}
 
-              <button
-                type="submit"
-                className="touch-active"
-                style={{
-                  background: 'rgba(255, 255, 255, 0.15)',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  borderRadius: '12px',
-                  color: '#fff',
-                  padding: '12px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  marginTop: '4px'
-                }}
-              >
-                Apply & Save Settings
-              </button>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
+                <button
+                  type="submit"
+                  className="touch-active"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.15)',
+                    border: '1px solid rgba(255, 255, 255, 0.2)',
+                    borderRadius: '12px',
+                    color: '#fff',
+                    padding: '12px',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                >
+                  Apply & Save Settings
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleExportConfigFile}
+                  className="touch-active"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    borderRadius: '12px',
+                    color: 'rgba(255, 255, 255, 0.85)',
+                    padding: '10px',
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px'
+                  }}
+                >
+                  <Download size={14} />
+                  <span>Backup Config File (.json)</span>
+                </button>
+              </div>
             </div>
           </form>
 

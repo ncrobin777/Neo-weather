@@ -73,6 +73,8 @@ export interface WeatherData {
   uv: UVData;
   rain: RainMeterData;
   alert?: WeatherAlert;
+  isCached?: boolean;
+  cachedAt?: number;
 }
 
 export interface Settings {

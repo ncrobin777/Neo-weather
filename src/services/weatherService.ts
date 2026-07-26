@@ -98,7 +98,88 @@ function mapConditionIcon(code: number, text: string): string {
   return isNight ? '🌙' : '☀️';
 }
 
-export async function fetchWeatherData(location: SavedLocation, settings: Settings): Promise<WeatherData> {
+const CACHE_DURATION_MS = 24 * 60 * 60 * 1000; // 24 Hours (1 Day)
+
+interface WeatherCacheEntry {
+  timestamp: number;
+  data: WeatherData;
+}
+
+function getCacheKey(location: SavedLocation, settings: Settings): string {
+  return `neo_weather_cache_${location.id}_${settings.apiProvider}_${settings.temperatureUnit}_${settings.speedUnit}`;
+}
+
+export function getCachedWeatherData(location: SavedLocation, settings: Settings): WeatherCacheEntry | null {
+  try {
+    const key = getCacheKey(location, settings);
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (err) {
+    console.warn('Failed to read weather cache from localStorage', err);
+    return null;
+  }
+}
+
+export function saveWeatherDataCache(location: SavedLocation, settings: Settings, data: WeatherData): void {
+  try {
+    const key = getCacheKey(location, settings);
+    const entry: WeatherCacheEntry = {
+      timestamp: Date.now(),
+      data: {
+        ...data,
+        isCached: true,
+        cachedAt: Date.now()
+      }
+    };
+    localStorage.setItem(key, JSON.stringify(entry));
+  } catch (err) {
+    console.warn('Failed to save weather cache to localStorage', err);
+  }
+}
+
+export async function fetchWeatherData(
+  location: SavedLocation,
+  settings: Settings,
+  forceRefresh: boolean = false
+): Promise<WeatherData> {
+  // Check 1-Day Cache first unless forceRefresh is explicitly requested
+  const cacheEntry = getCachedWeatherData(location, settings);
+  const now = Date.now();
+
+  if (!forceRefresh && cacheEntry && (now - cacheEntry.timestamp < CACHE_DURATION_MS)) {
+    console.log(`[Cache Hit] Serving cached weather data for ${location.name} (${Math.round((now - cacheEntry.timestamp) / 60000)}m old)`);
+    return {
+      ...cacheEntry.data,
+      isCached: true,
+      cachedAt: cacheEntry.timestamp
+    };
+  }
+
+  // Fetch fresh data from API or Mock
+  try {
+    const freshData = await fetchFreshWeatherData(location, settings);
+    saveWeatherDataCache(location, settings, freshData);
+    return {
+      ...freshData,
+      isCached: false,
+      cachedAt: now
+    };
+  } catch (err) {
+    // On network failure, fallback to existing cache even if older than 24h
+    if (cacheEntry) {
+      console.warn('Network request failed, falling back to cached weather data:', err);
+      return {
+        ...cacheEntry.data,
+        isCached: true,
+        cachedAt: cacheEntry.timestamp
+      };
+    }
+    throw err;
+  }
+}
+
+async function fetchFreshWeatherData(location: SavedLocation, settings: Settings): Promise<WeatherData> {
   if (settings.apiMode === 'Mock' || !settings.apiKey) {
     return getMockWeatherData(location.name, settings);
   }

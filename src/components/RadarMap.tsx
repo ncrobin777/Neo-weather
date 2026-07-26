@@ -60,7 +60,7 @@ export const RadarMap: React.FC<RadarMapProps> = ({ lat, lon, locationName }) =>
         leafletMap.current = null;
       }
     };
-  }, []);
+  }, [lat, lon]);
 
   // 3. Handle Location Updates
   useEffect(() => {
