@@ -1,9 +1,9 @@
-const CACHE_NAME = 'neo-weather-cache-v1';
+const CACHE_NAME = 'neo-weather-cache-v2';
 const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/logo.png',
+  './',
+  './index.html',
+  './manifest.json',
+  './logo.png',
   // Vite assets will be dynamically cached at runtime during fetch
 ];
 
@@ -48,7 +48,7 @@ self.addEventListener('fetch', (event) => {
       
       return fetch(event.request).then((response) => {
         // Cache new successful requests for app shell resources
-        if (response && response.status === 200 && response.type === 'basic') {
+        if (response && response.status === 200 && (response.type === 'basic' || response.type === 'cors')) {
           const responseToCache = response.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseToCache);
@@ -57,8 +57,8 @@ self.addEventListener('fetch', (event) => {
         return response;
       }).catch(() => {
         // If fetch fails (offline) and resource is HTML, return cache root
-        if (event.request.headers.get('accept').includes('text/html')) {
-          return caches.match('/index.html');
+        if (event.request.headers.get('accept')?.includes('text/html')) {
+          return caches.match('./index.html') || caches.match('./');
         }
       });
     })
