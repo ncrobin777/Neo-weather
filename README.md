@@ -1,32 +1,84 @@
-# React + TypeScript + Vite
+# 🌤️ Neo Weather — Aero Glass Weather PWA
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A premium, mobile-first weather application designed with a modern **Aero Glass (Glassmorphic) Design System**. Featuring live weather maps, rotating wind compasses, 24-hour forecasting trends, and dynamic rain visualizers with jiggling water physics.
 
-Currently, two official plugins are available:
+![Neo Weather Main Screen](public/screenshot.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **📺 Aero Glass Aesthetics**: Stunning translucent cards, vibrant backdrops, and dynamic animated background gradients that shift in real-time to match current weather conditions (Sunny, Rainy, Cloudy, Windy, Heavy Rain, Thunderstorm).
+- **🗺️ Live Weather Radar Map**: Powered by Leaflet.js and RainViewer. Track real-time storm systems, cloud coverage, and wind streams in your local area.
+- **🧭 Dynamic Air & Wind Compass**:
+  - Air Quality Index (AQI) dial showing real-time atmospheric health.
+  - A responsive 360° rotating wind direction compass needle.
+  - A 24-hour historical wind speed velocity graph.
+- **💧 Smart Rain & UV Beaker**:
+  - Interactive UV index arc meter.
+  - Custom liquid beaker rain meter featuring falling raindrops and dual-wave jiggling liquid physics representing precipitation probability.
+- **📈 Advanced 7-Day Forecast**: Visualized temperature gradient bars reflecting daily lows and highs.
+- **⚙️ Preferences Manager**: Seamless toggle settings for Temperature units (°C/°F) and Wind Speed units (km/h / mph).
+- **📲 Mobile-First PWA**: Completely responsive layout designed for iOS/Android homescreens with full offline fallback cache capabilities.
 
-## Expanding the Oxlint configuration
+---
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+## 🛠️ Technology Stack
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+- **Framework**: [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
+- **Build Tool**: [Vite](https://vite.dev/)
+- **Styling**: Vanilla CSS (Tailored variables for custom backdrop-filters and glassmorphism)
+- **Map engine**: [Leaflet.js](https://leafletjs.com/) with OpenStreetMap & RainViewer layers
+- **Icons**: [Lucide React](https://lucide.dev/)
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+---
+
+## 📲 How to Install as a PWA
+
+Neo Weather is a fully compliant Progressive Web App (PWA). You can install it on your device and launch it directly in standalone mode.
+
+### 📱 iOS (Safari)
+1. Open the deployed app link in **Safari**.
+2. Tap the **Share** button (box with an up-arrow at the bottom).
+3. Scroll down and select **Add to Home Screen**.
+4. Confirm by tapping **Add**.
+
+### 🤖 Android (Chrome)
+1. Open the app link in **Chrome**.
+2. Tap the **three-dot menu** button in the top right.
+3. Tap **Install app** or **Add to Home screen**.
+4. Follow the on-screen prompts to complete.
+
+### 💻 Desktop (Chrome/Edge)
+1. Click the **Install Icon** on the right side of the address bar.
+2. Select **Install**.
+
+---
+
+## 🚀 Setup & Local Development
+
+### Prerequisites
+Ensure you have [Node.js](https://nodejs.org/) installed (v18+ recommended).
+
+### Installation
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/ncrobin777/Neo-weather.git
+   cd Neo-weather
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Run the development server:
+   ```bash
+   npm run dev
+   ```
+4. Build for production:
+   ```bash
+   npm run build
+   ```
+5. Deploy to GitHub Pages:
+   ```bash
+   npm run deploy
+   ```
