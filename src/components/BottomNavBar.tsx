@@ -7,9 +7,36 @@ interface BottomNavBarProps {
 }
 
 export const BottomNavBar: React.FC<BottomNavBarProps> = ({ onLocationsTap, onSettingsTap }) => {
+  const [dragOffset, setDragOffset] = React.useState(0);
+  const startYRef = React.useRef<number | null>(null);
+
+  // Mouse / Pointer / Touch Drag Up logic
+  const handleDragStart = (clientY: number) => {
+    startYRef.current = clientY;
+  };
+
+  const handleDragMove = (clientY: number) => {
+    if (startYRef.current === null) return;
+    const diffY = startYRef.current - clientY;
+    if (diffY > 0) {
+      // Limit visual pull displacement to max 25px
+      setDragOffset(Math.min(diffY, 25));
+    }
+    // If pulled up by more than 20px, trigger settings menu
+    if (diffY > 20) {
+      onSettingsTap();
+      handleDragEnd();
+    }
+  };
+
+  const handleDragEnd = () => {
+    startYRef.current = null;
+    setDragOffset(0);
+  };
+
   return (
     <>
-      {/* Hidden SVG definer for responsive clipPath - styled to prevent browser pruning */}
+      {/* Hidden SVG definer for responsive clipPath */}
       <svg style={{ position: 'absolute', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none', overflow: 'hidden' }}>
         <defs>
           <clipPath id="nav-clip" clipPathUnits="objectBoundingBox">
@@ -39,8 +66,26 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({ onLocationsTap, onSe
           />
         </svg>
 
-        {/* Grab Handle or Pill element placed inside cutout */}
-        <div className="nav-center-pill" />
+        {/* Interactive Grab Handle Pill (Click & Drag/Scroll Up for PC and Mobile) */}
+        <div 
+          className="nav-center-pill touch-active"
+          onClick={onSettingsTap}
+          onMouseDown={(e) => handleDragStart(e.clientY)}
+          onMouseMove={(e) => {
+            if (e.buttons === 1) handleDragMove(e.clientY);
+          }}
+          onMouseUp={handleDragEnd}
+          onMouseLeave={handleDragEnd}
+          onTouchStart={(e) => handleDragStart(e.touches[0].clientY)}
+          onTouchMove={(e) => handleDragMove(e.touches[0].clientY)}
+          onTouchEnd={handleDragEnd}
+          style={{
+            transform: `translate(-50%, ${-dragOffset}px)`,
+            transition: startYRef.current === null ? 'transform 0.25s cubic-bezier(0.25, 1, 0.5, 1)' : 'none',
+            cursor: 'grab'
+          }}
+          title="Click or swipe up for Settings"
+        />
 
         {/* Content Navigation Actions */}
         <div className="bottom-nav-content">

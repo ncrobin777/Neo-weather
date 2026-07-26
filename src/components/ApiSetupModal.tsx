@@ -52,12 +52,23 @@ export const ApiSetupModal: React.FC<ApiSetupModalProps> = ({
   };
 
   return (
-    <div className="modal-overlay open" style={{ zIndex: 1000 }}>
-      <div className="modal-sheet fade-in" style={{ height: 'auto', maxHeight: '90vh', overflowY: 'auto' }}>
-        <div className="modal-drag-handle" />
+    <div className="modal-overlay open" style={{ zIndex: 1000, alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+      <div 
+        className="modal-sheet fade-in" 
+        style={{ 
+          height: 'auto', 
+          maxHeight: '85vh', 
+          overflowY: 'auto', 
+          borderRadius: '28px', 
+          border: '1px solid rgba(255, 255, 255, 0.15)',
+          boxShadow: '0 20px 60px rgba(0,0,0,0.6)',
+          transform: 'none'
+        }}
+      >
+        <div className="modal-drag-handle" style={{ marginTop: '0px', marginBottom: '20px' }} />
 
         {/* Modal Title Banner */}
-        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
           <div style={{
             width: '56px',
             height: '56px',

@@ -414,15 +414,29 @@ html, body {
 }
 
 .nav-center-pill {
-  width: 40px;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.35);
-  border-radius: 2px;
+  width: 46px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 3px;
   position: absolute;
   left: 50%;
-  top: 35px;
+  top: 32px;
   transform: translateX(-50%);
-  z-index: 4;
+  z-index: 10;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 0 10px rgba(76, 201, 240, 0.3);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nav-center-pill:hover {
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 15px rgba(76, 201, 240, 0.7);
+}
+
+.nav-center-pill:active {
+  cursor: grabbing;
+  background: #4cc9f0;
 }
 
 /* Animations for slide switching in hub */
@@ -505,16 +519,34 @@ html, body {
   color: var(--text-tertiary);
 }
 
-.compass-label-n { top: 6px; }
-.compass-label-s { bottom: 6px; }
-.compass-label-e { right: 8px; }
-.compass-label-w { left: 8px; }
+.compass-label-n {
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.compass-label-s {
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.compass-label-e {
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.compass-label-w {
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
 
 .compass-needle {
   width: 2px;
   height: 90px;
   background: transparent;
   position: absolute;
+  top: calc(50% - 45px);
+  left: calc(50% - 1px);
   transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1);
   display: flex;
   justify-content: center;
@@ -613,33 +645,93 @@ html, body {
   box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
+/* Falling raindrops animation inside rain meter */
+.rain-drop {
+  position: absolute;
+  top: -15px;
+  width: 1.5px;
+  height: 12px;
+  background: linear-gradient(to bottom, transparent, rgba(76, 201, 240, 0.8));
+  animation: rainFall 1.2s linear infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@keyframes rainFall {
+  0% {
+    top: -15px;
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  90% {
+    opacity: 0.8;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
 .rain-liquid-fill {
   position: absolute;
   bottom: 0;
   left: 0;
   width: 100%;
-  background: linear-gradient(180deg, rgba(76, 201, 240, 0.75) 0%, rgba(67, 97, 238, 0.85) 100%);
-  transition: height 1s ease-out;
-  border-top: 1px solid rgba(255, 255, 255, 0.4);
+  background: linear-gradient(180deg, rgba(76, 201, 240, 0.8) 0%, rgba(67, 97, 238, 0.9) 100%);
+  transition: height 1s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 2; /* Cover the falling rain drops at the bottom */
+}
+
+/* Jiggling Wave layers at the water surface */
+.rain-liquid-fill::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 0;
+  width: 200%;
+  height: 10px;
+  background: rgba(76, 201, 240, 0.6);
+  border-radius: 38% 44% 0 0;
+  animation: waveJiggle1 3s infinite linear;
 }
 
 .rain-liquid-fill::after {
   content: '';
   position: absolute;
-  top: 0;
+  top: -5px;
   left: 0;
   width: 200%;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 40% 40% 0 0;
-  transform: translate(-25%, -3px);
-  animation: liquidWave 3s infinite linear;
+  height: 10px;
+  background: rgba(67, 97, 238, 0.85);
+  border-radius: 43% 40% 0 0;
+  animation: waveJiggle2 2s infinite linear;
+  opacity: 0.9;
 }
 
-@keyframes liquidWave {
-  0% { transform: translate(-25%, -3px) rotate(0deg); }
-  50% { transform: translate(-25%, -1px) rotate(180deg); }
-  100% { transform: translate(-25%, -3px) rotate(360deg); }
+@keyframes waveJiggle1 {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(-25%, -2px) rotate(3deg);
+  }
+  100% {
+    transform: translate(-50%, 0) rotate(0deg);
+  }
+}
+
+@keyframes waveJiggle2 {
+  0% {
+    transform: translate(-50%, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(-25%, 1px) rotate(-3deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
 }
 
 /* Offline Banner */

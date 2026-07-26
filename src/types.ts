@@ -21,6 +21,10 @@ export interface HourlyForecast {
   temp: number;
   conditionText: string;
   icon: string;
+  rainChance?: number; // % chance of rain
+  precipMm?: number;   // precipitation volume in mm
+  windSpeed?: number;  // wind speed in active unit
+  windDir?: string;    // wind direction (e.g. N, NE, SW)
 }
 
 export interface DailyForecast {

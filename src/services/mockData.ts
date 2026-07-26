@@ -131,11 +131,23 @@ export function getMockWeatherData(cityName: string, settings: Settings): Weathe
       hourlyCondition = WEATHER_CONDITIONS[conditionOffset];
     }
 
+    const hRainChance = hourlyCondition.text.includes('Rain') || hourlyCondition.text.includes('Thunderstorm') 
+      ? Math.min(95, 50 + ((i * 3) % 45)) 
+      : (i * 7) % 25;
+    const hPrecipMm = hRainChance > 30 ? parseFloat((0.4 + ((i % 5) * 0.9)).toFixed(1)) : 0;
+    const hWindSpeed = convertSpeed(Math.max(2, Math.round(windSpeed + Math.sin(i) * 5)));
+    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    const hWindDir = dirs[(Math.floor(windDegree / 45) + i) % 8];
+
     hourly.push({
       time: timeString,
       temp: convertTemp(hourlyTemp),
       conditionText: hourlyCondition.text,
-      icon: hourlyCondition.icon
+      icon: hourlyCondition.icon,
+      rainChance: hRainChance,
+      precipMm: hPrecipMm,
+      windSpeed: hWindSpeed,
+      windDir: hWindDir
     });
   }
 

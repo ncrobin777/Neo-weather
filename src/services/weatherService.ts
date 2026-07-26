@@ -276,7 +276,11 @@ async function fetchFreshWeatherData(location: SavedLocation, settings: Settings
         time: `${displayHour} ${ampm}`,
         temp: useFahrenheit ? Math.round(h.temp_f) : Math.round(h.temp_c),
         conditionText: h.condition.text,
-        icon: mapConditionIcon(h.condition.code, h.condition.text)
+        icon: mapConditionIcon(h.condition.code, h.condition.text),
+        rainChance: Math.max(h.chance_of_rain || 0, h.chance_of_snow || 0),
+        precipMm: parseFloat((h.precip_mm || 0).toFixed(1)),
+        windSpeed: useMph ? Math.round(h.wind_mph) : Math.round(h.wind_kph),
+        windDir: h.wind_dir || 'N'
       });
     });
 
@@ -335,9 +339,16 @@ async function fetchFreshWeatherData(location: SavedLocation, settings: Settings
     else if (uvIndex >= 8 && uvIndex <= 10) uvLabel = 'Very High';
     else if (uvIndex >= 11) uvLabel = 'Extreme';
 
-    // Rain accumulation volume
-    const rainVol = data.forecast.forecastday[0].day.totalprecip_mm || 0;
-    const rainProb = Math.max(data.forecast.forecastday[0].day.daily_chance_of_rain || 0, data.forecast.forecastday[0].day.daily_chance_of_showers || 0);
+    // Rain accumulation volume & max rain chance today
+    const maxHourlyRainChance = Math.max(...hourlyCombined.map(h => h.rainChance || 0), 0);
+    const sumHourlyPrecip = hourlyCombined.reduce((sum, h) => sum + (h.precipMm || 0), 0);
+    
+    const rainVol = parseFloat((data.forecast.forecastday[0].day.totalprecip_mm ?? current.precip_mm ?? sumHourlyPrecip ?? 0).toFixed(1));
+    const rainProb = Math.max(
+      data.forecast.forecastday[0].day.daily_chance_of_rain || 0,
+      data.forecast.forecastday[0].day.daily_chance_of_showers || 0,
+      maxHourlyRainChance
+    );
 
     return {
       activeLocation: data.location.name,
@@ -491,11 +502,21 @@ async function fetchOwmWeatherData(location: SavedLocation, settings: Settings):
     const ampm = hourVal >= 12 ? 'PM' : 'AM';
     const displayHour = hourVal % 12 === 0 ? 12 : hourVal % 12;
 
+    const hPop = Math.round((item.pop || 0) * 100);
+    const hRainMm = item.rain?.['3h'] ? parseFloat((item.rain['3h'] / 3).toFixed(1)) : 0;
+    const hWindSpd = msToSpeed(item.wind?.speed || 0);
+    const hWindDeg = item.wind?.deg || 0;
+    const hWindDirName = directions[Math.round(hWindDeg / 22.5) % 16];
+
     return {
       time: `${displayHour} ${ampm}`,
       temp: cToTemp(item.main.temp),
       conditionText: item.weather[0].main,
-      icon: mapOwmConditionIcon(item.weather[0].icon)
+      icon: mapOwmConditionIcon(item.weather[0].icon),
+      rainChance: hPop,
+      precipMm: hRainMm,
+      windSpeed: hWindSpd,
+      windDir: hWindDirName
     };
   });
 
